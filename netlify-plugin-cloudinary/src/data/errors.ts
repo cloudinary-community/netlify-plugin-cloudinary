@@ -7,3 +7,4 @@ export const ERROR_NETLIFY_HOST_UNKNOWN = 'Cannot determine Netlify host, can no
 export const ERROR_SITE_NAME_REQUIRED =  'Cannot determine the site name, can not proceed with plugin';
 export const ERROR_UPLOAD_PRESET = 'To use a delivery type of "upload", please use an uploadPreset for unsigned requests or an API Key and Secret for signed requests'
 export const ERROR_INVALID_SRCSET = 'Invalid srcset path. Please make sure the srcset is defined.'
+export const WARNING_CLOUD_NAME_MISMATCH = 'Warning: Different Cloud Names detected. Environment variable CLOUDINARY_CLOUD_NAME and plugin input cloudName have different values. Using environment variable value.'
