@@ -2,7 +2,7 @@ import { promises as fs } from 'fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { onBuild } from '../src/';
-import { ERROR_API_CREDENTIALS_REQUIRED } from '../src/data/errors';
+import { ERROR_API_CREDENTIALS_REQUIRED, WARNING_CLOUD_NAME_MISMATCH } from '../src/data/errors';
 
 const contexts = [
   {
@@ -69,6 +69,34 @@ describe('onBuild', () => {
       });
 
       expect(console.error).toBeCalledWith(`[Cloudinary] ${ERROR_API_CREDENTIALS_REQUIRED}`);
+    });
+
+    test('should warn when cloud name in environment variable differs from input', async () => {
+      vi.spyOn(global.console, 'warn').mockImplementation();
+
+      process.env.CLOUDINARY_CLOUD_NAME = 'envcloud';
+      process.env.DEPLOY_PRIME_URL = 'https://deploy-preview-1234--netlify-plugin-cloudinary.netlify.app';
+
+      const imagesPath = '/images';
+
+      await onBuild({
+        constants: {
+          PUBLISH_DIR: `.next/out${imagesPath}`
+        },
+        inputs: {
+          cloudName: 'inputcloud'
+        },
+        netlifyConfig: {
+          redirects: []
+        },
+        utils: {
+          build: {
+            failBuild: () => { }
+          }
+        }
+      });
+
+      expect(console.warn).toBeCalledWith(`[Cloudinary] ${WARNING_CLOUD_NAME_MISMATCH}`);
     });
 
   });

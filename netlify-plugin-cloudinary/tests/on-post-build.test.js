@@ -3,6 +3,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { JSDOM } from 'jsdom';
 import { onPostBuild } from '../src/';
+import { WARNING_CLOUD_NAME_MISMATCH } from '../src/data/errors';
 
 const mocksPath = path.join(__dirname, 'mocks/html');
 const tempPath = path.join(mocksPath, 'temp');
@@ -55,6 +56,31 @@ describe('onPostBuild', () => {
   afterAll(async () => {
     await fs.rm(tempPath, { recursive: true, force: true })
   })
+
+  describe('Config', () => {
+
+    test('should warn when cloud name in environment variable differs from input', async () => {
+      vi.spyOn(global.console, 'warn').mockImplementation();
+
+      process.env.CONTEXT = 'production';
+      process.env.CLOUDINARY_CLOUD_NAME = 'envcloud';
+
+      const tempTestPath = path.join(tempPath, expect.getState().currentTestName.replace(replaceRegEx, replaceValue));
+
+      await onPostBuild({
+        constants: {
+          PUBLISH_DIR: tempTestPath
+        },
+        inputs: {
+          cloudName: 'inputcloud',
+          folder: process.env.SITE_NAME,
+        },
+      });
+
+      expect(console.warn).toBeCalledWith(`[Cloudinary] ${WARNING_CLOUD_NAME_MISMATCH}`);
+    });
+
+  });
 
   describe('Build', () => {
 

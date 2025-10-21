@@ -22,6 +22,7 @@ import {
   ERROR_NETLIFY_HOST_CLI_SUPPORT,
   ERROR_NETLIFY_HOST_UNKNOWN,
   ERROR_SITE_NAME_REQUIRED,
+  WARNING_CLOUD_NAME_MISMATCH,
 } from './data/errors';
 
 /**
@@ -158,6 +159,10 @@ export async function onBuild({
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME || inputs.cloudName;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
+
+  if (process.env.CLOUDINARY_CLOUD_NAME && inputs.cloudName && process.env.CLOUDINARY_CLOUD_NAME !== inputs.cloudName) {
+    console.warn(`[Cloudinary] ${WARNING_CLOUD_NAME_MISMATCH}`);
+  }
 
   if (!cloudName) {
     console.error(`[Cloudinary] ${ERROR_CLOUD_NAME_REQUIRED}`);
@@ -350,6 +355,10 @@ export async function onPostBuild({
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME || inputs.cloudName;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
+
+  if (process.env.CLOUDINARY_CLOUD_NAME && inputs.cloudName && process.env.CLOUDINARY_CLOUD_NAME !== inputs.cloudName) {
+    console.warn(`[Cloudinary] ${WARNING_CLOUD_NAME_MISMATCH}`);
+  }
 
   if (!cloudName) {
     console.error(`[Cloudinary] ${ERROR_CLOUD_NAME_REQUIRED}`);
